@@ -1,306 +1,231 @@
-# AJE Chatbot Inteligente 🤖
-
-Un chatbot multimodal inteligente para AJE Group que utiliza RAG (Retrieval-Augmented Generation) para responder preguntas sobre la estrategia de internacionalización y productos de la empresa.
-
-## 🌟 Características
-
-- **Chat Inteligente**: Responde preguntas sobre AJE Group usando documentos oficiales
-- **Procesamiento de PDF**: Extrae y analiza información de documentos PDF
-- **Análisis de Imágenes**: Identifica y analiza productos de AJE desde imágenes
-- **RAG Multimodal**: Combina información textual y visual para respuestas enriquecidas
-- **Interfaz Moderna**: UI intuitiva construida con React y Tailwind CSS
-- **API RESTful**: Backend robusto con FastAPI y documentación automática
-
-## 🛠️ Stack Tecnológico
-
-### Backend
-- **Python 3.11** con **UV** para gestión de dependencias
-- **FastAPI** para API REST de alto rendimiento
-- **LangChain** + **OpenAI** para procesamiento de lenguaje natural
-- **ChromaDB** para almacenamiento vectorial
-- **Redis** para caché
-- **Docker** para containerización
-
-### Frontend
-- **React 18** con **TypeScript**
-- **Bun** como runtime y bundler
-- **Tailwind CSS** para estilos
-- **Framer Motion** para animaciones
-- **Zustand** para gestión de estado
-
-## 📋 Requisitos Previos
-
-- Docker y Docker Compose instalados
-- Clave API de OpenAI
-- 4GB+ de RAM disponible
-- 10GB+ de espacio en disco
-
-## 🚀 Instalación Rápida
-
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/tu-usuario/aje-chatbot.git
-cd aje-chatbot
-```
-
-### 2. Configurar variables de entorno
-
-```bash
-# Copiar archivo de ejemplo
-cp .env.example .env
-
-# Editar y agregar tu API key de OpenAI
-nano .env
-```
-
-### 3. Iniciar con Docker Compose
-
-#### Modo Desarrollo (con hot-reload)
-
-```bash
-docker-compose up --build
-```
-
-Nota: Esta app está pensada para ejecutarse localmente (solo desarrollo). No incluye configuración de producción.
-
-### 4. Acceder a la aplicación
-
-- **Frontend**: http://localhost:3000
-- **API Docs**: http://localhost:8000/docs
-- **API**: http://localhost:8000/api/v1
-
-## 📚 Procesamiento de Datos Iniciales
-
-### Procesar PDF de muestra
-
-```bash
-curl -X POST http://localhost:8000/api/v1/process/sample-pdf
-```
-
-### Procesar imágenes de productos
-
-```bash
-curl -X POST http://localhost:8000/api/v1/process/sample-images
-```
-
-## 🔧 Desarrollo Local
-
-### Backend (sin Docker)
-
-```bash
-cd backend
-
-# Instalar UV
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Instalar dependencias
-uv pip install -r pyproject.toml
-
-# Ejecutar servidor de desarrollo
-uvicorn app.main:app --reload --port 8000
-```
-
-### Frontend (sin Docker)
-
-```bash
-cd frontend
-
-# Instalar Bun
-curl -fsSL https://bun.sh/install | bash
-
-# Instalar dependencias
-bun install
-
-# Ejecutar servidor de desarrollo
-bun run dev
-```
-
-## 📁 Estructura del Proyecto
-
-```
-aje-chatbot/
-├── backend/
-│   ├── app/
-│   │   ├── api/          # Endpoints de la API
-│   │   ├── core/         # Configuración y utilidades
-│   │   ├── services/     # Lógica de negocio
-│   │   ├── processors/   # Procesadores de documentos
-│   │   └── main.py       # Aplicación FastAPI
-│   ├── Dockerfile
-│   └── pyproject.toml
-├── frontend/
-│   ├── src/
-│   │   ├── components/   # Componentes React
-│   │   ├── services/     # Servicios API
-│   │   ├── stores/       # Estado global
-│   │   └── App.tsx       # Componente principal
-│   ├── Dockerfile
-│   └── package.json
-├── docker-compose.yml     # Configuración desarrollo
-├── docker-compose.prod.yml # Configuración producción
-├── nginx.conf            # Configuración proxy
-└── README.md
-```
-
-## 🔐 Variables de Entorno
-
-### Backend (.env)
-
-```env
-# OpenAI
-OPENAI_API_KEY=sk-...
-LLM_MODEL=gpt-4o
-LLM_VISION_MODEL=gpt-4o
-EMBEDDING_MODEL=text-embedding-3-large
-
-# ChromaDB
-CHROMA_PERSIST_DIRECTORY=./chroma_db
-CHROMA_COLLECTION_NAME=aje_knowledge_base
-
-# Redis
-REDIS_HOST=redis
-REDIS_PORT=6379
-
-# Application
-DEBUG=True
-ENVIRONMENT=development
-```
-
-### Frontend
-
-```env
-VITE_API_URL=http://localhost:8000/api/v1
-```
-
-## 📝 API Endpoints
-
-### Chat
-- `POST /api/v1/chat` - Enviar mensaje al chatbot
-- `GET /api/v1/conversation/{id}` - Obtener historial de conversación
-- `DELETE /api/v1/conversation/{id}` - Limpiar conversación
-
-### Procesamiento
-- `POST /api/v1/upload/pdf` - Cargar y procesar PDF
-- `POST /api/v1/upload/images` - Cargar y procesar imágenes
-- `GET /api/v1/processing/status/{task_id}` - Estado de procesamiento
-
-### Utilidades
-- `GET /api/v1/stats` - Estadísticas del sistema
-- `GET /api/v1/health` - Estado de salud del servicio
-
-## 🧪 Testing
-
-### Backend
-
-```bash
-cd backend
-uv pip install -e ".[dev]"
-pytest tests/ -v --cov=app
-```
-
-### Frontend
-
-```bash
-cd frontend
-bun test
-```
-
-## 🐛 Debugging
-
-### Ver logs de contenedores
-
-```bash
-# Todos los servicios
-docker-compose logs -f
-
-# Servicio específico
-docker-compose logs -f backend
-```
-
-### Acceder a contenedor
-
-```bash
-docker exec -it aje-backend /bin/bash
-```
-
-### Limpiar volúmenes y caché
-
-```bash
-docker-compose down -v
-docker system prune -a
-```
-
-## 📊 Monitoreo
-
-El sistema incluye health checks automáticos:
-
-```bash
-# Estado del backend
-curl http://localhost:8000/health
-
-# Estadísticas de vectores
-curl http://localhost:8000/api/v1/stats
-```
-
-## 🚢 Despliegue en Producción
-
-### 1. Configurar SSL
-
-Agregar certificados SSL en `./ssl/`:
-- `cert.pem`
-- `key.pem`
-
-### 2. Actualizar nginx.conf
-
-Descomentar y configurar la sección HTTPS en `nginx.conf`
-
-### 3. Variables de producción
-
-```bash
-# Crear .env.prod con valores de producción
-cp .env.example .env.prod
-# Editar con valores seguros
-```
-
-### 4. Iniciar servicios
-
-```bash
-docker-compose -f docker-compose.prod.yml up -d
-```
-
-## 🤝 Contribuir
-
-1. Fork el proyecto
-2. Crear rama de feature (`git checkout -b feature/AmazingFeature`)
-3. Commit cambios (`git commit -m 'Add AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abrir Pull Request
-
-## 📄 Licencia
-
-Este proyecto está bajo licencia MIT. Ver archivo `LICENSE` para más detalles.
-
-## 💡 Troubleshooting
-
-### Error: "OPENAI_API_KEY not set"
-- Verificar que el archivo `.env` existe y contiene la API key
-- Reiniciar los contenedores después de cambiar variables de entorno
-
-### Error: "Out of memory"
-- Aumentar memoria asignada a Docker
-- Reducir `image_analysis_batch_size` en configuración
-
-### Frontend no conecta con backend
-- Verificar que ambos servicios están corriendo
-- Revisar configuración de CORS en backend
-- Verificar `VITE_API_URL` en frontend
-
-## 📞 Soporte
-
-Para reportar bugs o solicitar features, abrir un issue en GitHub.
+## AJE Chatbot – Asistente Inteligente (Multimodal RAG)
+
+Aplicación full‑stack que permite chatear sobre AJE Group, su estrategia de internacionalización y su portafolio de productos. Implementa RAG multimodal: ingesta de PDF, análisis de imágenes de productos con visión, almacenamiento vectorial en ChromaDB y generación de respuestas con OpenAI.
+
+### Características
+- Ingesta de PDF: extrae texto, tablas e imágenes y las relaciona para retrieval.
+- Análisis de imágenes de productos con LLM Vision (marca, sabor, tipo, etc.).
+- Búsqueda híbrida sobre colecciones: conocimiento, productos e información visual.
+- Frontend React + Tailwind con chat, subida de PDF e imágenes, sugerencias y fuentes.
+- Backend FastAPI con endpoints REST y documentación OpenAPI.
 
 ---
 
-Desarrollado con ❤️ para AJE Group
-# aje-test
+### Requisitos
+- Docker y Docker Compose (recomendado) o bien:
+  - Python 3.11+, Poppler (para pdf2image), Node 18+/Bun para el frontend.
+- Una clave válida de OpenAI (`OPENAI_API_KEY`). Costes pueden aplicar.
+
+### Puesta en marcha rápida (recomendado)
+1) Copia el archivo de entorno y añade tu API key:
+
+```bash
+cp .env.example .env
+# edita .env y reemplaza OPENAI_API_KEY
+```
+
+2) Arranca todo con el script de ayuda:
+
+```bash
+bash start.sh
+```
+
+Esto construye y levanta:
+- Backend en http://localhost:8000 (docs en http://localhost:8000/docs)
+- Frontend en http://localhost:3000
+
+Comandos útiles:
+
+```bash
+docker-compose logs -f         # ver logs
+docker-compose restart         # reiniciar
+docker-compose down            # parar y eliminar contenedores
+```
+
+Notas:
+- El script intenta disparar procesamiento de datos de muestra. Es opcional; si no existen los archivos/directorios en el host, verás avisos y se omite.
+
+---
+
+### Variables de entorno principales
+Define estas variables en `.env` (ver `.env.example`):
+
+- OPENAI_API_KEY: clave de OpenAI.
+- LLM_MODEL: modelo de chat (por defecto `gpt-4o`).
+- LLM_VISION_MODEL: modelo de visión (por defecto `gpt-4o`).
+- EMBEDDING_MODEL: modelo de embeddings (por defecto `text-embedding-3-large`).
+- VITE_API_URL: URL base del backend para el frontend (por defecto `http://localhost:8000/api/v1`).
+- CHROMA_PERSIST_DIRECTORY: carpeta de persistencia de Chroma (`./chroma_db`).
+- CHROMA_COLLECTION_NAME: nombre base de las colecciones.
+- MAX_FILE_SIZE: tamaño máximo de subida (bytes, por defecto 52428800 = 50MB).
+- CORS_ORIGINS: orígenes permitidos para CORS.
+- IMAGE_ANALYSIS_BATCH_SIZE / IMAGE_MAX_DIMENSION: control del procesamiento de imágenes.
+
+Otros (reservados/futuros):
+- REDIS_HOST/PORT/DB, SECRET_KEY/ALGORITHM/ACCESS_TOKEN_EXPIRE_MINUTES.
+
+---
+
+### Arquitectura (alto nivel)
+- Backend: FastAPI, LangChain, OpenAI, ChromaDB.
+  - `app/services/vector_store.py`: gestión de colecciones Chroma (knowledge/products/visual).
+  - `app/services/chatbot.py`: orquestación RAG (intención, retrieval, prompting y respuesta).
+  - `app/processors/pdf_processor.py`: extracción estructurada de PDF + visión para páginas renderizadas.
+  - `app/processors/image_processor.py`: análisis de imágenes de productos con visión + embeddings.
+  - `app/api/endpoints.py`: endpoints REST (chat, upload, estado, stats, etc.).
+- Frontend: React + Vite + Tailwind, Zustand, Axios.
+  - `src/components/*`: interfaz de chat, subida de archivos, sugerencias, indicadores, etc.
+  - `src/services/api.ts`: cliente axios tipado hacia `/api/v1`.
+- Persistencia: ChromaDB en volumen, subidas en volumen, Redis incluido en Docker (para caché futura).
+
+Estructura del repositorio (resumen):
+
+```text
+backend/
+  app/
+    api/endpoints.py
+    core/{config.py, logging_config.py}
+    processors/{pdf_processor.py, image_processor.py}
+    services/{chatbot.py, vector_store.py}
+    main.py
+  pyproject.toml
+frontend/
+  src/{components, services, stores}
+docker-compose.yml
+start.sh
+```
+
+---
+
+### Backend API
+Base URL en local: `http://localhost:8000/api/v1`
+
+- POST `/chat`
+  - Body JSON: `{ "message": string, "conversation_id?": string, "include_images?": boolean }`
+  - Respuesta JSON: `{ response_text, confidence_score, sources[], supporting_visuals?, suggested_follow_ups[], conversation_id }`
+
+Ejemplo:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"message": "¿Cuál es la estrategia de internacionalización de AJE?"}'
+```
+
+- POST `/upload/pdf` (multipart/form-data)
+  - Campo `file`: PDF (máx. 50MB)
+  - Respuesta: `{ task_id, filename, message }`
+
+```bash
+curl -X POST http://localhost:8000/api/v1/upload/pdf \
+  -F 'file=@/ruta/a/archivo.pdf'
+```
+
+- POST `/upload/images` (multipart/form-data)
+  - Campo `files`: 1..n imágenes (png/jpg/jpeg/gif/bmp)
+  - Respuesta: `{ task_id, images_count, message }`
+
+```bash
+curl -X POST http://localhost:8000/api/v1/upload/images \
+  -F 'files=@/ruta/a/imagen1.jpg' -F 'files=@/ruta/a/imagen2.png'
+```
+
+- GET `/processing/status/{task_id}`: progreso/resultado del procesamiento en background.
+- GET `/conversation/{conversation_id}` y DELETE `/conversation/{conversation_id}`: historial/limpieza.
+- GET `/stats`: conteos de documentos por colección.
+- GET `/health`: estado del servicio.
+
+Notas sobre datos de muestra:
+- POST `/process/sample-pdf` y `/process/sample-images` esperan rutas absolutas del host. Por defecto apuntan a:
+  - PDF: `/Volumes/ExternalDisk/AJE-test/Internacionalización-de-AJE-Group.pdf`
+  - Directorio de imágenes: `/Volumes/ExternalDisk/AJE-test/FOTOS MUESTRA PROD AJE`
+  Si no existen dentro del contenedor, devolverán 404. Puedes adaptar rutas o montar volúmenes adicionales.
+
+Contenido estático:
+- Las imágenes subidas se sirven desde `/static` (mapea al directorio `uploads/`).
+
+---
+
+### Frontend (React + Vite)
+- Dev server: http://localhost:3000
+- Proxy hacia backend: `/api` y `/static` → `http://backend:8000` (en Docker) o `VITE_API_URL` cuando se usa directamente.
+- Funcionalidades: chat, sugerencias, subida de PDF e imágenes, fuentes y visuales relacionados.
+
+Scripts:
+
+```bash
+cd frontend
+npm install   # o bun install
+npm run dev   # o bun run dev
+```
+
+Si ejecutas frontend fuera de Docker, ajusta `VITE_API_URL` en `.env` para apuntar al backend.
+
+---
+
+### Ejecución local sin Docker (opcional)
+Requiere Python 3.11+, Poppler (para `pdf2image`), y Node 18+ o Bun.
+
+Backend:
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -U pip
+# Instala dependencias desde pyproject (opción A: uv, opción B: pip manual)
+# A) con uv (recomendado):
+pip install uv
+uv pip install --system --no-cache -r pyproject.toml
+
+# B) o instala paquetes clave manualmente:
+pip install fastapi[standard] uvicorn[standard] python-multipart python-jose[cryptography] \
+  passlib[bcrypt] python-dotenv pydantic pydantic-settings langchain langchain-openai \
+  langchain-community langchain-chroma chromadb openai pypdf2 pdf2image pillow numpy pandas \
+  httpx redis aiofiles anyio pdfplumber
+
+export OPENAI_API_KEY=tu_api_key
+uvicorn app.main:app --reload --port 8000
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install    # o bun install
+VITE_API_URL=http://localhost:8000/api/v1 npm run dev
+```
+
+Dependencias del sistema (Linux/Debian/Ubuntu) para PDF:
+
+```bash
+sudo apt-get update && sudo apt-get install -y poppler-utils
+```
+
+---
+
+### Persistencia y volúmenes (Docker)
+- `backend-uploads`: archivos subidos (servicios `/static`).
+- `chroma-data`: persistencia de ChromaDB.
+- `redis-data`: datos de Redis (si se usa caché).
+
+Para resetear el índice vectorial:
+
+```bash
+docker volume rm aje-test_chroma-data   # el nombre real del volumen puede variar
+```
+
+---
+
+### Solución de problemas
+- 401/403 de OpenAI: revisa `OPENAI_API_KEY` y cuota.
+- CORS al usar frontend fuera de Docker: ajusta `CORS_ORIGINS` y `VITE_API_URL`.
+- `pdf2image` falla: instala `poppler-utils` en el sistema o usa Docker.
+- Endpoints de muestra 404: monta los recursos o actualiza las rutas en el backend.
+- Lento/caro en visión: baja `IMAGE_ANALYSIS_BATCH_SIZE` o desactiva `include_images` en la petición de chat.
+
+---
+
+### Licencia y aviso
+Proyecto interno/demostrativo para AJE Group. Revisa implicaciones de uso de APIs de terceros (OpenAI) y datos.
+
+

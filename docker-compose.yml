@@ -1,0 +1,62 @@
+
+services:
+  backend:
+    build: ./backend
+    container_name: aje-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/data:/app/data
+      - backend-uploads:/app/uploads
+      - chroma-data:/app/chroma_db
+    env_file: [.env]
+    depends_on:
+      - redis
+    networks:
+      - aje-network
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: aje-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - /app/node_modules
+    env_file: [.env]
+    command: ["bun", "run", "dev", "--host"]
+    depends_on:
+      - backend
+    networks:
+      - aje-network
+    restart: unless-stopped
+
+  # Redis service for caching
+  redis:
+    image: redis:7-alpine
+    container_name: aje-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - aje-network
+    restart: unless-stopped
+
+  
+
+networks:
+  aje-network:
+    driver: bridge
+
+volumes:
+  backend-uploads:
+    driver: local
+  chroma-data:
+    driver: local
+  redis-data:
+    driver: local
